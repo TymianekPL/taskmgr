@@ -11,12 +11,14 @@ export namespace win32
      using ::BeginPaint;
      using ::CloseHandle;
      using ::CreateCompatibleDC;
+     using ::CreateFontIndirectW;
      using ::CreateFontW;
      using ::CreateSolidBrush;
      using ::CREATESTRUCT;
      using ::CreateWindowExW;
      using ::DefWindowProcW;
      using ::DeleteDC;
+     using ::DeleteObject;
      using ::DispatchMessageW;
      using ::EndPaint;
      using ::ExtTextOutW;
@@ -32,6 +34,7 @@ export namespace win32
      using ::HWND;
      using ::IntersectClipRect;
      using ::InvalidateRect;
+     using ::LOGFONTW;
      using ::LPARAM;
      using ::LRESULT;
      using ::MessageBoxA;

@@ -3,6 +3,7 @@ export module UI.Component:Label;
 import Windows.Static;
 import std;
 import UI.Window;
+import Utils.Fonts;
 import :Base;
 
 namespace ui
@@ -11,7 +12,10 @@ namespace ui
      {
           explicit Label(win32::String name, win32::String contents)
               : IComponent(std::move(name)), _contents(std::move(contents)),
-                _fontHandle(win32::CreateFontW(48, 0, 0, 0, 0, false, false, false, 1, 8, 0, 5, 2, L"Segoe UI"))
+                _fontHandle(fonts::Fonts::Get({.face = L"Segoe UI",
+                                               .height = 48,
+                                               .weight = fonts::FontWeight::Normal,
+                                               .quality = fonts::FontQuality::ClearType}))
           {
           }
 

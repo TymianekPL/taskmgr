@@ -22,4 +22,5 @@ target_sources(tskmgr
          src/ui/components/Base.ixx
          src/ui/components/Window.ixx
          src/ui/components/Label.ixx
+         src/ui/utils/FontManager.ixx
 )
