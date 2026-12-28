@@ -1,0 +1,116 @@
+{
+	"version": 3,
+	"configurePresets": [
+		{
+			"name": "base",
+			"hidden": true,
+			"description": "Common configuration for all platforms and toolchains.",
+			"generator": "Ninja Multi-Config",
+			"binaryDir": "${sourceDir}/out/build/${presetName}",
+			"installDir": "${sourceDir}/out/install/${presetName}",
+			"cacheVariables": {
+				"CMAKE_EXPORT_COMPILE_COMMANDS":  "ON"
+			}
+		},
+		{
+			"name": "msvc",
+			"inherits": [
+				"base"
+			],
+			"cacheVariables": {
+				"CMAKE_CXX_COMPILER": "cl",
+				"CMAKE_CXX_FLAGS_INIT": "/WX /Zc:inline /Zc:__cplusplus /Zc:enumTypes /Zc:templateScope /Zc:throwingNew /guard:cf",
+				"CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded$<$<CONFIG:Debug>:Debug>"
+			}
+		},
+		{
+			"name": "clang-cl",
+			"inherits": [
+				"base"
+			],
+			"cacheVariables": {
+				"CMAKE_CXX_COMPILER": "clang-cl"
+			}
+		},
+		{
+			"name": "clang",
+			"inherits": [
+				"base"
+			],
+			"cacheVariables": {
+				"CMAKE_CXX_COMPILER": "clang++"
+			}
+		},
+		{
+			"name": "gcc",
+			"inherits": [
+				"base"
+			],
+			"cacheVariables": {
+				"CMAKE_CXX_COMPILER": "g++"
+			}
+		}
+	],
+	"buildPresets": [
+		{
+			"name": "msvc-Debug",
+			"configurePreset": "msvc",
+			"configuration": "Debug"
+		},
+		{
+			"name": "msvc-RelWithDebInfo",
+			"configurePreset": "msvc",
+			"configuration": "RelWithDebInfo"
+		},
+		{
+			"name": "msvc-Release",
+			"configurePreset": "msvc",
+			"configuration": "Release"
+		},
+		{
+			"name": "clang-cl-Debug",
+			"configurePreset": "clang-cl",
+			"configuration": "Debug"
+		},
+		{
+			"name": "clang-cl-RelWithDebInfo",
+			"configurePreset": "clang-cl",
+			"configuration": "RelWithDebInfo"
+		},
+		{
+			"name": "clang-cl-Release",
+			"configurePreset": "clang-cl",
+			"configuration": "Release"
+		},
+		{
+			"name": "clang-Debug",
+			"configurePreset": "clang",
+			"configuration": "Debug"
+		},
+		{
+			"name": "clang-RelWithDebInfo",
+			"configurePreset": "clang",
+			"configuration": "RelWithDebInfo"
+		},
+		{
+			"name": "clang-Release",
+			"configurePreset": "clang",
+			"configuration": "Release"
+		},
+		{
+			"name": "gcc-Debug",
+			"configurePreset": "gcc",
+			"configuration": "Debug"
+		},
+		{
+			"name": "gcc-RelWithDebInfo",
+			"configurePreset": "gcc",
+			"configuration": "RelWithDebInfo"
+		},
+		{
+			"name": "gcc-Release",
+			"configurePreset": "gcc",
+			"configuration": "Release"
+		}
+	]
+}
