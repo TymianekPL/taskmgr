@@ -8,36 +8,50 @@ import std;
 export namespace win32
 {
      // reexport
+     using ::BeginPaint;
+     using ::CloseHandle;
+     using ::CreateCompatibleDC;
+     using ::CreateFontW;
+     using ::CreateSolidBrush;
+     using ::CREATESTRUCT;
      using ::CreateWindowExW;
      using ::DefWindowProcW;
+     using ::DeleteDC;
      using ::DispatchMessageW;
+     using ::EndPaint;
+     using ::ExtTextOutW;
+     using ::FillRect;
      using ::GetLastError;
      using ::GetMessageW;
+     using ::GetTextExtentPoint32W;
+     using ::GetWindowLongPtr;
+     using ::HDC;
+     using ::HFONT;
      using ::HINSTANCE;
      using ::HMENU;
      using ::HWND;
+     using ::IntersectClipRect;
+     using ::InvalidateRect;
      using ::LPARAM;
      using ::LRESULT;
      using ::MessageBoxA;
      using ::MSG;
+     using ::PAINTSTRUCT;
+     using ::PostQuitMessage;
+     using ::RECT;
      using ::RegisterClassExW;
+     using ::RestoreDC;
+     using ::SaveDC;
+     using ::SelectObject;
+     using ::SetViewportOrgEx;
+     using ::SetWindowLongPtr;
      using ::ShowWindow;
+     using ::SIZE;
      using ::TranslateMessage;
      using ::WNDCLASSEX;
      using ::WPARAM;
-     using ::CREATESTRUCT;
-     using ::GetWindowLongPtr;
-     using ::SetWindowLongPtr;
-     using ::PostQuitMessage;
-     using ::BeginPaint;
-     using ::EndPaint;
-     using ::PAINTSTRUCT;
-     using ::HDC;
-     using ::FillRect;
-     using ::CreateSolidBrush;
-     using ::RECT;
 
-	constexpr auto UserDataLP = GWLP_USERDATA;
+     constexpr auto UserDataLP = GWLP_USERDATA;
 
      // utility types
      using CharType = ::TCHAR;
@@ -52,6 +66,15 @@ export namespace win32
           if constexpr (std::convertible_to<decltype(str), const CharType*>) return str;
           else
                return str.c_str();
+     }
+     constexpr int GetXLParam(LPARAM lp) noexcept
+     {
+          return static_cast<int>(static_cast<std::int16_t>(lp & 0xFFFF));
+     }
+
+     constexpr int GetYLParam(LPARAM lp) noexcept
+     {
+          return static_cast<int>(static_cast<std::int16_t>((lp >> 16) & 0xFFFF));
      }
 
      // utility functions
@@ -397,5 +420,31 @@ export namespace win32
      {
           return ::CreateWindowExW(std::to_underlying(extendedStyle), AsPointer(className), AsPointer(windowName),
                                    std::to_underlying(style), x, y, width, height, hParent, hMenu, hInstance, lpParam);
+     }
+
+     [[nodiscard]] constexpr std::string ToUTF8(std::wstring wide)
+     {
+          if (wide.empty()) return {};
+
+          if (wide.size() > static_cast<size_t>((std::numeric_limits<int>::max)()))
+               throw std::length_error("Input string exceeds Win32 INT_MAX limit");
+
+          const auto utf8Length = ::WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide.data(),
+                                                        static_cast<int>(wide.size()), nullptr, 0, nullptr, nullptr);
+
+          if (utf8Length <= 0) throw std::runtime_error("WideCharToMultiByte failed during size calculation");
+
+          std::string result{};
+          result.resize_and_overwrite(static_cast<std::size_t>(utf8Length),
+                                      [&](char* buffer, std::size_t size) noexcept -> size_t
+                                      {
+                                           const int written =
+                                                ::WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide.data(),
+                                                                      static_cast<int>(wide.size()), buffer,
+                                                                      static_cast<int>(size), nullptr, nullptr);
+                                           return written > 0 ? static_cast<size_t>(written) : 0;
+                                      });
+
+          return result.empty() ? throw std::runtime_error("WideCharToMultiByte failed during conversion") : result;
      }
 } // namespace win32

@@ -5,9 +5,11 @@ import std;
 
 namespace ui
 {
-     template <typename T>
-     concept window = requires(T& window) {
-          { window.OnPaint(std::declval<win32::HDC>()) };
+     export enum struct MouseButton : std::uint8_t
+     {
+          Left,
+          Middle,
+          Right
      };
 
      export template <typename TWindow> class NativeWindow
@@ -87,8 +89,20 @@ namespace ui
                {
                     win32::PAINTSTRUCT ps{};
                     auto hDeviceContext = win32::BeginPaint(this->_handle, &ps);
-                    static_cast<TWindow*>(this)->OnPaint(hDeviceContext);
+                    static_cast<TWindow*>(this)->Render(hDeviceContext);
                     win32::EndPaint(this->_handle, &ps);
+               }
+               break;
+               case win32::WindowMessage::lButtonDown:
+               {
+                    static_cast<TWindow*>(this)->OnMouseDown(MouseButton::Left, win32::GetXLParam(lParam),
+                                                             win32::GetYLParam(lParam));
+               }
+               break;
+               case win32::WindowMessage::lButtonUp:
+               {
+                    static_cast<TWindow*>(this)->OnMouseUp(MouseButton::Left, win32::GetXLParam(lParam),
+                                                           win32::GetYLParam(lParam));
                }
                break;
                case win32::WindowMessage::size:
@@ -127,21 +141,6 @@ namespace ui
                if (self == nullptr) return win32::DefWindowProcW(handle, uMessage, wParam, lParam);
 
                return self->HandleMessage(message, wParam, lParam);
-          }
-     };
-
-     export struct VirtualWindow : NativeWindow<VirtualWindow>
-     {
-          using NativeWindow::NativeWindow;
-
-          virtual void OnPaint(win32::HDC hDeviceContext)
-          {
-               static auto blackBrush = win32::CreateSolidBrush(0);
-               win32::RECT rect{
-                    .right = static_cast<long>(this->GetWidth()),
-                    .bottom = static_cast<long>(this->GetHeight()),
-               };
-               win32::FillRect(hDeviceContext, &rect, blackBrush);
           }
      };
 } // namespace ui

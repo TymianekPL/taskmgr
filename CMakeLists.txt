@@ -18,4 +18,8 @@ target_sources(tskmgr
          src/ui/MainWindow.ixx
          src/compat/dll.ixx
          src/compat/win32.ixx
+         src/ui/Component.ixx
+         src/ui/components/Base.ixx
+         src/ui/components/Window.ixx
+         src/ui/components/Label.ixx
 )
